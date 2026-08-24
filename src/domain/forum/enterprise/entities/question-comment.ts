@@ -1,6 +1,7 @@
 import type { Optional } from '@/core/types/optional'
 import type { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import { Comment, type CommentProps } from './comment'
+import { QuestionCommentCreatedEvent } from '../events/question-comment-created-event'
 
 
 export interface QuestionCommentProps extends CommentProps {
@@ -22,6 +23,12 @@ export class QuestionComment extends Comment<QuestionCommentProps> {
       ...props,
       createdAt: props.createdAt ?? new Date(),
     }, id)
+
+    const isNewQuestionComment = !id
+        
+    if (isNewQuestionComment) {
+      questionComment.addDomainEvent(new QuestionCommentCreatedEvent(questionComment))
+    }
 
     return questionComment
   }
